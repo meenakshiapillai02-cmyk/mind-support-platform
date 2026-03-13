@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mindsupport Platform</title>
+
+<!-- Chart.js for mood graph -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f4f6fb;color:#111}
+header{background:#4f46e5;color:white;padding:20px 40px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0}
+nav{display:flex;align-items:center;gap:20px}
+nav select{padding:6px}
+.hero{padding:70px 20px;text-align:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white}
+.hero h2{font-size:36px;margin-bottom:10px}
+.hero button{margin-top:20px;padding:12px 25px;border:none;border-radius:8px;background:white;color:#4f46e5;font-weight:bold;cursor:pointer}
+.section{padding:60px 20px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px}
+.card{background:white;border-radius:14px;padding:25px;box-shadow:0 8px 30px rgba(0,0,0,0.08);text-align:center}
+.card button{margin-top:12px;padding:10px 18px;border:none;background:#4f46e5;color:white;border-radius:6px;cursor:pointer}
+
+/* Chat */
+.chat-page{display:none}
+.chat-container{max-width:800px;margin:auto;background:white;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.1);display:flex;flex-direction:column;height:60vh}
+.messages{flex:1;padding:20px;overflow-y:auto}
+.message{padding:10px 14px;border-radius:10px;margin-bottom:10px;max-width:70%}
+.user{background:#4f46e5;color:white;margin-left:auto}
+.bot{background:#eef2ff}
+.input-area{display:flex;border-top:1px solid #eee}
+input{flex:1;padding:14px;border:none}
+button.send{background:#4f46e5;color:white;border:none;padding:14px 20px;cursor:pointer}
+
+/* emergency */
+#emergency{display:none;background:#ffe5e5;padding:15px;border-radius:10px;margin-top:15px}
+
+/* directories */
+.directory{display:none}
+.person{background:white;padding:18px;border-radius:10px;margin-bottom:15px;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+.person button{margin-top:10px;background:#4f46e5;color:white;border:none;padding:8px 16px;border-radius:6px}
+
+/* face scan */
+#video{border-radius:10px;margin-top:10px}
+
+/* mood tracker */
+.mood-buttons button{margin:6px;padding:8px 14px;border:none;border-radius:6px;background:#4f46e5;color:white;cursor:pointer}
+
+footer{text-align:center;padding:30px;background:#111;color:#aaa;margin-top:40px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Mindsupport</h1>
+<nav>
+<select>
+<option>English</option>
+<option>Hindi</option>
+<option>Kannada</option>
+</select>
+</nav>
+</header>
+
+<section class="hero">
+<h2>Mental Health Support Platform</h2>
+<p>Get support through AI chat, professional doctors, recovery mentors, mood tracking, and emotion detection.</p>
+<button onclick="scrollToSupport()">Get Support</button>
+</section>
+
+<section class="section" id="support">
+<h2>Choose Your Support</h2>
+<div class="cards">
+
+<div class="card">
+<h3>🤖 AI Chat Support</h3>
+<p>Instant emotional support through AI.</p>
+<button onclick="openAI()">Start Chat</button>
+</div>
+
+<div class="card">
+<h3>👨‍⚕️ Talk to a Doctor</h3>
+<p>Request consultation with mental health professionals.</p>
+<button onclick="openDoctors()">View Doctors</button>
+</div>
+
+<div class="card">
+<h3>💬 Recovery Mentor</h3>
+<p>Talk with people who recovered from depression.</p>
+<button onclick="openMentors()">View Mentors</button>
+</div>
+
+</div>
+</section>
+
+<!-- AI Chat -->
+<div class="section chat-page" id="aiChat">
+<h2>AI Support Chat</h2>
+<div class="chat-container">
+<div class="messages" id="messages"></div>
+<div class="input-area">
+<input id="input" placeholder="Share how you feel...">
+<button class="send" onclick="sendMessage()">Send</button>
+</div>
+</div>
+
+<div id="emergency">
+<h3>⚠️ Immediate Support Needed</h3>
+<p>If you are feeling unsafe please talk to a professional.</p>
+<p>Helpline: +91 9152987821</p>
+</div>
+</div>
+
+<!-- Face recognition -->
+<section class="section">
+<h2>Emotion Detection (Camera)</h2>
+<video id="video" width="400" autoplay></video>
+<br><br>
+<button onclick="startCamera()">Start Face Scan</button>
+<p id="emotionResult"></p>
+</section>
+
+<!-- Mood tracker -->
+<section class="section">
+<h2>Daily Mood Tracker</h2>
+<div class="mood-buttons">
+<button onclick="saveMood('happy')">😊 Happy</button>
+<button onclick="saveMood('neutral')">😐 Neutral</button>
+<button onclick="saveMood('sad')">😢 Sad</button>
+<button onclick="saveMood('stressed')">😟 Stressed</button>
+</div>
+<canvas id="moodChart" width="400" height="200"></canvas>
+</section>
+
+<!-- Doctors -->
+<div class="section directory" id="doctors">
+<h2>Available Doctors</h2>
+<div class="person">
+<strong>Dr. Priya Sharma</strong><br>Psychologist
+<br><button>Request Consultation</button>
+</div>
+<div class="person">
+<strong>Dr. Arjun Patel</strong><br>Mental Health Specialist
+<br><button>Request Consultation</button>
+</div>
+</div>
+
+<!-- Mentors -->
+<div class="section directory" id="mentors">
+<h2>Recovery Mentors</h2>
+<div class="person">
+<strong>Rahul</strong><br>Recovered from Anxiety
+<br><button>Start Conversation</button>
+</div>
+<div class="person">
+<strong>Sneha</strong><br>Depression Recovery Mentor
+<br><button>Start Conversation</button>
+</div>
+</div>
+
+<footer>Mindsupport Platform • Hackathon Prototype</footer>
+
+<!-- Admin Panel -->
+<section class="section" id="admin">
+<h2>Admin Panel (Owner Controls)</h2>
+<p>Add new Doctors or Mentors without editing the code.</p>
+
+<h3>Add Doctor</h3>
+<input id="docName" placeholder="Doctor Name">
+<input id="docSpec" placeholder="Specialization">
+<button onclick="addDoctor()">Add Doctor</button>
+
+<h3 style="margin-top:25px">Add Mentor</h3>
+<input id="mentorName" placeholder="Mentor Name">
+<input id="mentorStory" placeholder="Recovery Story">
+<button onclick="addMentor()">Add Mentor</button>
+</section>
+
+<script>
+
+function addDoctor(){
+let name=document.getElementById("docName").value
+let spec=document.getElementById("docSpec").value
+if(name==""||spec=="")return
+
+let div=document.createElement("div")
+div.className="person"
+div.innerHTML=`<strong>${name}</strong><br>${spec}<br><button>Request Consultation</button>`
+
+document.getElementById("doctors").appendChild(div)
+
+document.getElementById("docName").value=""
+document.getElementById("docSpec").value=""
+}
+
+function addMentor(){
+let name=document.getElementById("mentorName").value
+let story=document.getElementById("mentorStory").value
+if(name==""||story=="")return
+
+let div=document.createElement("div")
+div.className="person"
+div.innerHTML=`<strong>${name}</strong><br>${story}<br><button>Start Conversation</button>`
+
+document.getElementById("mentors").appendChild(div)
+
+document.getElementById("mentorName").value=""
+document.getElementById("mentorStory").value=""
+}
+
+</script>
+
+<script>
+
+function scrollToSupport(){
+document.getElementById("support").scrollIntoView({behavior:"smooth"})
+}
+
+function openAI(){
+document.getElementById("aiChat").style.display="block"
+}
+
+function openDoctors(){
+document.getElementById("doctors").style.display="block"
+}
+
+function openMentors(){
+document.getElementById("mentors").style.display="block"
+}
+
+function addMessage(text,type){
+let msg=document.createElement("div")
+msg.className="message "+type
+msg.innerText=text
+messages.appendChild(msg)
+messages.scrollTop=messages.scrollHeight
+}
+
+function sendMessage(){
+let input=document.getElementById("input")
+let text=input.value
+if(text=="")return
+addMessage(text,"user")
+
+let message=text.toLowerCase()
+let reply=""
+
+let emergencyWords=["suicide","kill myself","end my life","want to die"]
+
+for(let word of emergencyWords){
+if(message.includes(word)){
+document.getElementById("emergency").style.display="block"
+}
+}
+
+if(message.includes("sad")){
+reply="I'm sorry you're feeling sad. Would you like to talk about it?"
+}
+else if(message.includes("stress")){
+reply="It sounds like you're stressed. Try slow breathing for a minute."
+}
+else if(message.includes("happy")){
+reply="That's wonderful! What made you feel happy today?"
+}
+else{
+reply="Thank you for sharing. I'm here to listen."
+}
+
+setTimeout(()=>addMessage(reply,"bot"),500)
+input.value=""
+}
+
+addMessage("Hello! I'm your AI support assistant. How are you feeling today?","bot")
+
+function startCamera(){
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+document.getElementById("video").srcObject = stream
+})
+document.getElementById("emotionResult").innerText="Analyzing facial emotion..."
+}
+
+let moods=[]
+
+function saveMood(mood){
+moods.push(mood)
+updateChart()
+}
+
+function updateChart(){
+let counts={happy:0,neutral:0,sad:0,stressed:0}
+
+moods.forEach(m=>{counts[m]++})
+
+let ctx=document.getElementById("moodChart")
+
+new Chart(ctx,{type:'bar',data:{labels:["Happy","Neutral","Sad","Stressed"],datasets:[{label:"Mood Count",data:[counts.happy,counts.neutral,counts.sad,counts.stressed]}]}})
+}
+
+</script>
+
+</body>
+</html>
